@@ -217,6 +217,12 @@ void TcpClientForTelegram::summAnswer(QString& any)
 	{
 		if (dailyArchiveString != "00")
 		{
+			if (any.length() < 450) // защита от некорректного пакета
+			{
+				answerString += "Некорректная длина ответа\n";
+				return;
+			}
+
 			QString dayVal;
 			QString nigntVal;
 			QString sumVal;
@@ -281,6 +287,12 @@ void TcpClientForTelegram::summAnswer(QString& any)
 		}
 		else
 		{
+			if (any.length() < 55) // защита от некорректного пакета
+			{
+				answerString += "Некорректная длина ответа\n";
+				return;
+			}
+
 			QString tempVal;
 
 			tempVal = any.sliced(38);
@@ -2247,44 +2259,6 @@ void TcpClientForTelegram::summAnswervector(QString& any)
 		else
 			temporaryAnswer = any.sliced(36);
 
-		temporaryAnswer.chop(6);
-		QString frankenshteinString;
-
-		qDebug() << "after sliced and chop = " + temporaryAnswer << '\n';
-
-		if (counterForResend > 3)
-		{
-			temporaryAnswer = QString("%1")
-				.arg(temporaryAnswer.toULongLong(&ok, 16));
-		}
-
-		if (counterForResend == 4 || counterForResend == 5 || counterForResend == 6)
-		{
-			if (temporaryAnswer.length() == 2)
-			{
-				temporaryAnswer.push_front("0");
-			}
-
-			if (temporaryAnswer.length() == 1)
-			{
-				temporaryAnswer.push_front("0");
-				temporaryAnswer.push_front("0");
-			}
-
-			frankenshteinString = temporaryAnswer.last(3);
-			temporaryAnswer.chop(3);
-
-			if (temporaryAnswer == "")
-			{
-				frankenshteinString.push_front(",");
-				frankenshteinString.push_front("0");
-			}
-			else {
-				frankenshteinString.push_front(",");
-				frankenshteinString.push_front(temporaryAnswer);
-			}
-		}
-
 		switch (counterForResend)
 		{
 		case 2:
@@ -2344,6 +2318,49 @@ void TcpClientForTelegram::summAnswervector(QString& any)
 		}
 		break;
 		};
+
+		if (temporaryAnswer.length() < 12)
+		{
+			answerString += "Некорректная длина ответа";
+		}
+
+		temporaryAnswer.chop(6);
+		QString frankenshteinString;
+
+		qDebug() << "after sliced and chop = " + temporaryAnswer << '\n';
+
+		if (counterForResend > 3)
+		{
+			temporaryAnswer = QString("%1")
+				.arg(temporaryAnswer.toULongLong(&ok, 16));
+		}
+
+		if (counterForResend == 4 || counterForResend == 5 || counterForResend == 6)
+		{
+			if (temporaryAnswer.length() == 2)
+			{
+				temporaryAnswer.push_front("0");
+			}
+
+			if (temporaryAnswer.length() == 1)
+			{
+				temporaryAnswer.push_front("0");
+				temporaryAnswer.push_front("0");
+			}
+
+			frankenshteinString = temporaryAnswer.last(3);
+			temporaryAnswer.chop(3);
+
+			if (temporaryAnswer == "")
+			{
+				frankenshteinString.push_front(",");
+				frankenshteinString.push_front("0");
+			}
+			else {
+				frankenshteinString.push_front(",");
+				frankenshteinString.push_front(temporaryAnswer);
+			}
+		}
 
 		if (counterForResend > 3)
 		{
