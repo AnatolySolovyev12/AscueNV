@@ -15,7 +15,13 @@ void VectorImage::generalFunc(QString any)
 	QTextStream outerr(stderr);
 
 	QString general = any;
-	QString temporary = general.sliced(88);
+
+	QString temporary;
+
+	if (any.length() > 144) // ублюдский способ проверки условия но лень переделывать.
+		temporary = general.sliced(94);
+	else
+		temporary = general.sliced(88);
 
 	QList <QString> valuesList;
 
@@ -51,7 +57,7 @@ void VectorImage::generalFunc(QString any)
 		}
 	}
 
-	if(valuesList.length() < 6)
+	if (valuesList.length() < 6)
 	{
 		outerr << "Error. Length of valueList is less then need" << Qt::endl;
 		return;
@@ -81,7 +87,7 @@ void VectorImage::generalFunc(QString any)
 	vectorPen.setColor(QColor(254, 251, 107));
 
 	vectorPen.setWidth(8);
-	
+
 	painter.setPen(vectorPen); // присваиваем объект пера с типом стиля кисти по умолчанию Qt::SolidPattern
 
 	//painter.setPen(QPen(QColor(247, 227, 60))); // присваиваем объект пера с типом стиля кисти по умолчанию Qt::SolidPattern
@@ -94,7 +100,7 @@ void VectorImage::generalFunc(QString any)
 
 	double UIlength = 350;
 
-	
+
 	double radAngleUIa = qDegreesToRadians(valuesList[3].toInt());
 
 	double totalAngleUIa = angleUIa + radAngleUIa; // Совокупный угол
@@ -113,14 +119,14 @@ void VectorImage::generalFunc(QString any)
 
 	double angleUa = atan2(endPoint.y() - startPoint.y(), endPoint.x() - startPoint.x());
 
-	double length = 425; 
+	double length = 425;
 
-	
+
 	double radAngleUb = qDegreesToRadians(valuesList[0].toInt());
 
-	double totalAngleAB = angleUa + radAngleUb; 
+	double totalAngleAB = angleUa + radAngleUb;
 
-	
+
 	QPointF UabLineEndPoint(startPoint.x() + length * cos(totalAngleAB), startPoint.y() + length * sin(totalAngleAB));
 
 	//painter.setPen(QPen(Qt::green));
@@ -137,12 +143,12 @@ void VectorImage::generalFunc(QString any)
 
 	double angleUIb = atan2(endPoint.y() - startPoint.y(), endPoint.x() - startPoint.x());
 
-	UIlength = 350; 
+	UIlength = 350;
 
-	
+
 	double radAngleUIb = qDegreesToRadians(valuesList[4].toInt());
 
-	double totalAngleUIb = angleUIb + radAngleUIb; 
+	double totalAngleUIb = angleUIb + radAngleUIb;
 
 	QPointF UIbLineEndPoint(startPoint.x() + UIlength * cos(totalAngleUIb), startPoint.y() + UIlength * sin(totalAngleUIb));
 
@@ -159,11 +165,11 @@ void VectorImage::generalFunc(QString any)
 
 	double angleUb = atan2(endPoint.y() - startPoint.y(), endPoint.x() - startPoint.x());
 
-	length = 425; 
+	length = 425;
 
 	double radAngleUc = qDegreesToRadians(valuesList[2].toInt());
 
-	double totalAngleBC = angleUb + radAngleUc; 
+	double totalAngleBC = angleUb + radAngleUc;
 
 	QPointF UbcLineEndPoint(startPoint.x() + length * cos(totalAngleBC), startPoint.y() + length * sin(totalAngleBC));
 
@@ -181,7 +187,7 @@ void VectorImage::generalFunc(QString any)
 
 	double angleUIc = atan2(endPoint.y() - startPoint.y(), endPoint.x() - startPoint.x());
 
-	UIlength = 350; 
+	UIlength = 350;
 
 	double radAngleUIc = qDegreesToRadians(valuesList[5].toInt());
 

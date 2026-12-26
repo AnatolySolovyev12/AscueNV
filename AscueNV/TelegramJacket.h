@@ -62,6 +62,7 @@ private:
 	bool dailyArchiveBool = false;
 	bool testConnect = false;
 	bool testConnectIpPort = false;
+	bool vecFromIpPort = false;
 
 	QTimer* myTimer = nullptr;
 

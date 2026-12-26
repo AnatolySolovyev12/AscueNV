@@ -259,7 +259,7 @@ void TelegramJacket::onMessageReceived(QSharedPointer<MyMessageObj>message)
 
 	if (messegeInTelegram == "/start")
 	{
-		emit sendMessageRequested(message->chat->id, "Ваш ChatID: " + QString::number(message->chat->id).toStdString() + 
+		emit sendMessageRequested(message->chat->id, "Ваш ChatID: " + QString::number(message->chat->id).toStdString() +
 			"\n<serial> - последние суточные показания, параметры подключения, ID"
 			"\n</serial> - текущие значения сети и энергий по направлениям"
 			"\n<*serial> - векторная диаграмма с параметрами сети, версия ПО и серийный номер"
@@ -281,6 +281,7 @@ void TelegramJacket::onMessageReceived(QSharedPointer<MyMessageObj>message)
 		dailyArchiveBool = false;
 		testConnect = false;
 		testConnectIpPort = false;
+		vecFromIpPort = false;
 
 		return;
 	}
@@ -353,7 +354,30 @@ void TelegramJacket::onMessageReceived(QSharedPointer<MyMessageObj>message)
 			if (val == '/')
 				currentNeed = true;
 			else
+			{
 				vecNeed = true;
+
+				QRegularExpression strPattern(QString(R"([0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\:[0-9]{2,5})"));
+				QRegularExpressionMatch matchReg = strPattern.match(messegeInTelegram);
+
+				if (!matchReg.hasMatch())
+					vecFromIpPort = false;
+				else
+				{
+					if (message->text.length() == (matchReg.captured().length() + 1))
+					{
+						vecFromIpPort = true;
+						break;
+					}
+					else
+					{
+						messegeInTelegram = "";
+						emit sendMessageRequested(message->chat->id, "Лишний символ в сообщение вместе с адресом хоста при запросе векторной диаграммы");
+						return;
+					}
+				}
+			}
+
 			counterForSlesh++;
 			continue;
 		}
@@ -385,6 +409,7 @@ void TelegramJacket::onMessageReceived(QSharedPointer<MyMessageObj>message)
 		dailyArchiveBool = false;
 		testConnect = false;
 		testConnectIpPort = false;
+		vecFromIpPort = false;
 
 		emit sendMessageRequested(message->chat->id, "Некорректный символ в серийном номере");
 		return;
@@ -394,7 +419,7 @@ void TelegramJacket::onMessageReceived(QSharedPointer<MyMessageObj>message)
 
 	QScopedPointer<DbTelegramExport>forQuery(new DbTelegramExport);
 
-	if (testConnectIpPort)
+	if (testConnectIpPort || (vecFromIpPort && vecNeed))
 		messegeInTelegram = messegeInTelegram.sliced(1);
 	else
 	{
@@ -480,26 +505,46 @@ void TelegramJacket::onMessageReceived(QSharedPointer<MyMessageObj>message)
 
 	if ((currentNeed || vecNeed) && (messegeInTelegram != ""))
 	{
-		for (auto& val : forQuery->getIpForTcp())
+		if (!vecFromIpPort)
 		{
-			if (val == ':') break;
-			ipFromDbTelegram += val;
+			for (auto& val : forQuery->getIpForTcp())
+			{
+				if (val == ':') break;
+				ipFromDbTelegram += val;
+			}
+		}
+		else
+		{
+			for (auto& val : messegeInTelegram)
+			{
+				if (val == ':') break;
+				ipFromDbTelegram += val;
+			}
 		}
 
 		if (ipFromDbTelegram != "")
 		{
-			int count = 0;
-			serialStringForProtocolinTelegram = "";
-
-			for (auto& val : messegeInTelegram)
+			if (!vecFromIpPort)
 			{
-				if (count == 3) break;
-				serialStringForProtocolinTelegram += val;
-				++count;
-			}
+				int count = 0;
+				serialStringForProtocolinTelegram = "";
 
-			if (vecNeed)
-				serialStringForProtocolinTelegram.push_front('*');
+				for (auto& val : messegeInTelegram)
+				{
+					if (count == 3) break;
+					serialStringForProtocolinTelegram += val;
+					++count;
+				}
+
+				if (vecNeed)
+				{
+					serialStringForProtocolinTelegram.push_front('*');
+				}
+			}
+			else
+			{
+				serialStringForProtocolinTelegram = "*106";
+			}
 
 			if (numberList.indexOf(serialStringForProtocolinTelegram) >= 0)
 			{
@@ -680,6 +725,7 @@ void TelegramJacket::onMessageReceived(QSharedPointer<MyMessageObj>message)
 	dailyArchiveBool = false;
 	testConnect = false;
 	testConnectIpPort = false;
+	vecFromIpPort = false;
 
 	messegeInTelegram = "";
 	ipFromDbTelegram = "";
